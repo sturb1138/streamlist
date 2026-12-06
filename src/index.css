@@ -1356,3 +1356,375 @@ a {
     padding: 8px 10px;
   }
 }
+
+/* ---------- Google sign-in ---------- */
+.login-page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 40px 32px;
+  text-align: center;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+  animation: fade-in 0.3s ease;
+}
+
+.login-logo {
+  width: 56px;
+  height: 56px;
+}
+
+.login-logo .material-symbols-rounded {
+  font-size: 36px;
+}
+
+.login-title {
+  margin: 0;
+  font-size: 1.6rem;
+  letter-spacing: -0.02em;
+}
+
+.login-text {
+  margin: 0 0 8px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.login-button {
+  min-height: 44px;
+  display: flex;
+  justify-content: center;
+}
+
+.login-card .form-message {
+  margin: 0;
+  text-align: left;
+}
+
+.login-hint {
+  margin-top: 8px;
+  text-align: left;
+}
+
+/* ---------- Signed-in user (navbar) ---------- */
+.user-menu {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 12px;
+  padding-left: 12px;
+  border-left: 1px solid var(--border);
+}
+
+.user-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.user-avatar-icon {
+  font-size: 30px;
+  color: var(--text-muted);
+}
+
+.user-name {
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+/* Make room for the user menu: hide the name first, then the nav labels. */
+@media (max-width: 1100px) {
+  .user-name { display: none; }
+}
+
+@media (max-width: 900px) {
+  .nav-label { display: none; }
+  .nav-link { padding: 8px 10px; }
+}
+
+@media (max-width: 400px) {
+  .navbar .nav-link { padding: 8px 4px; }
+  .brand { gap: 6px; }
+}
+
+@media (max-width: 360px) {
+  .brand-text { display: none; } /* the logo alone on the smallest phones */
+}
+
+@media (max-width: 480px) {
+  .user-menu { margin-left: 4px; padding-left: 4px; gap: 2px; }
+  .user-avatar,
+  .user-avatar-icon { display: none; }
+}
+
+/* ---------- Checkout and credit cards ---------- */
+.checkout-layout {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: 24px;
+  align-items: start;
+}
+
+.checkout-main {
+  min-width: 0;
+}
+
+.mono {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+
+.saved-cards {
+  margin: 0;
+  padding: 0;
+  border: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.saved-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition: border-color 0.2s;
+}
+
+.saved-card.selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.saved-card-label {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.saved-card-label input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+
+.saved-card-label input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.saved-card-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.hint.no-top-hint {
+  margin-top: 0;
+}
+
+.card-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 460px;
+  padding: 24px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+
+.card-preview {
+  aspect-ratio: 1.586; /* the shape of a real credit card */
+  max-width: 340px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 20px 22px;
+  color: #fff;
+  background: var(--gradient);
+  border-radius: 14px;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35);
+}
+
+.card-preview-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 700;
+}
+
+.card-preview-number {
+  font-size: 1.3rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.card-preview-bottom {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.card-preview-bottom span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.field label {
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.field input {
+  height: 46px;
+  padding: 0 14px;
+  font: inherit;
+  color: var(--text);
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.field input::placeholder {
+  color: #6f6f6f;
+}
+
+.field input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(0, 164, 220, 0.25);
+}
+
+.field input[aria-invalid='true'] {
+  border-color: #ef6b6b;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.field-help,
+.field-error,
+.field-warning {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+
+.field-help { color: var(--text-muted); }
+.field-error { color: #ef6b6b; }
+
+.field-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  color: #f0b44c;
+}
+
+.field-warning .material-symbols-rounded {
+  font-size: 16px;
+}
+
+.summary-lines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.9rem;
+}
+
+.summary-lines .summary-row span:first-child {
+  padding-right: 8px;
+}
+
+/* Order confirmation */
+.order-done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.order-done-icon {
+  font-size: 56px;
+  color: #5fd38d;
+}
+
+.page-title.center {
+  justify-content: center;
+  margin-top: 8px;
+}
+
+.page-subtitle.center {
+  margin-bottom: 8px;
+  line-height: 1.5;
+}
+
+.hint.center-hint {
+  justify-content: center;
+}
+
+@media (max-width: 860px) {
+  .checkout-layout {
+    grid-template-columns: 1fr;
+  }
+  .card-form {
+    max-width: none;
+  }
+}
+
+@media (max-width: 420px) {
+  .field-row { grid-template-columns: 1fr; }
+  .card-form { padding: 16px; }
+}
+
+/* DEMO ONLY: the "Use a test card" button under Save card */
+.demo-card-button {
+  align-self: center;
+  justify-content: center;
+  margin-top: 4px;
+}

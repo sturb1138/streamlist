@@ -12,7 +12,8 @@ const links = [
 
 // toWatchCount and cartCount come from App.
 // toWatchCount = titles still unwatched, cartCount = items in the cart.
-function Navbar({ toWatchCount, cartCount }) {
+// user = the signed-in Google account, onSignOut = signs the user out.
+function Navbar({ toWatchCount, cartCount, user, onSignOut }) {
   const badges = {
     '/': { count: toWatchCount, label: 'to watch' },
     '/cart': { count: cartCount, label: 'in cart' },
@@ -54,6 +55,29 @@ function Navbar({ toWatchCount, cartCount }) {
 
       {/* Only appears when the browser says the app can be installed */}
       <InstallButton />
+
+      {user && (
+        <div className="user-menu">
+          {user.picture ? (
+            // no-referrer: Google profile pictures can fail to load when a referrer is sent
+            <img src={user.picture} alt="" className="user-avatar" referrerPolicy="no-referrer" />
+          ) : (
+            <Icon name="account_circle" className="user-avatar-icon" />
+          )}
+          <span className="user-name" title={user.email}>
+            {user.name}
+          </span>
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={onSignOut}
+            aria-label={`Sign out ${user.name}`}
+            title="Sign out"
+          >
+            <Icon name="logout" />
+          </button>
+        </div>
+      )}
     </header>
   );
 }

@@ -173,11 +173,12 @@ function Cart({ cart, setCart }) {
               <span>Total</span>
               <span>{formatCents(totalCents)}</span>
             </div>
-            <button type="button" className="btn-primary full" disabled title="Checkout arrives in the next release">
+            {/* Checkout opens the credit card page */}
+            <Link to="/checkout" className="btn-primary full">
               <Icon name="lock" /> Checkout
-            </button>
+            </Link>
             <p className="hint small">
-              <Icon name="info" /> Secure checkout is planned for the next release.
+              <Icon name="info" /> Pay with a saved card or add a new one on the next page.
             </p>
             <Link to="/subscriptions" className="btn-text back-link">
               <Icon name="arrow_back" /> Keep shopping

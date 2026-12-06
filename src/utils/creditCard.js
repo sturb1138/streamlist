@@ -105,7 +105,7 @@ export function demoCard(today = new Date()) {
   const month = String(today.getMonth() + 1).padStart(2, '0');
   const year = String((today.getFullYear() + 1) % 100).padStart(2, '0');
   return {
-    name: 'Test User',
+    name: 'Ben Kenobi',
     number: '4242 4242 4242 4242',
     expiry: `${month}/${year}`,
     cvv: '123',

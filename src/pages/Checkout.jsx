@@ -1,16 +1,25 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Icon from '../components/Icon.jsx';
 import CreditCardForm from '../components/CreditCardForm.jsx';
 import useLocalStorage from '../hooks/useLocalStorage.js';
 import { cartLines, cartCount, cartTotalCents, formatCents } from '../utils/cart.js';
-import { cardsKey, maskCardNumber } from '../utils/creditCard.js';
+import { cardsKey, toSafeRecord } from '../utils/creditCard.js';
 
 // Checkout: the Cart's Checkout button brings the user here.
 // Users add and remove saved cards, pick one, and place the order.
 function Checkout({ cart, setCart, user }) {
   // Cards are saved in localStorage under this user's Google ID.
-  const [cards, setCards] = useLocalStorage(cardsKey(user.id), []);
+  // Only a simulated token and masked details are stored (see utils/creditCard.js).
+  const [storedCards, setCards] = useLocalStorage(cardsKey(user.id), []);
+  const cards = storedCards.map(toSafeRecord);
+
+  // If an older version of the app saved full card numbers, rewrite them without the number.
+  useEffect(() => {
+    if (storedCards.some((card) => card.number || card.cvv || !card.token)) {
+      setCards(storedCards.map(toSafeRecord));
+    }
+  }, [storedCards, setCards]);
   const [selectedId, setSelectedId] = useState(null);
   const [order, setOrder] = useState(null); // the confirmation after "Place order"
   const [notice, setNotice] = useState('');
@@ -24,12 +33,12 @@ function Checkout({ cart, setCart, user }) {
   const saveCard = (card) => {
     setCards([...cards, card]);
     setSelectedId(card.id);
-    setNotice(`${card.brand} ${maskCardNumber(card.number)} was saved.`);
+    setNotice(`${card.brand} ${card.masked} was saved.`);
   };
 
   const removeCard = (card) => {
     setCards(cards.filter((c) => c.id !== card.id));
-    setNotice(`${card.brand} ${maskCardNumber(card.number)} was removed.`);
+    setNotice(`${card.brand} ${card.masked} was removed.`);
   };
 
   const placeOrder = () => {
@@ -38,7 +47,7 @@ function Checkout({ cart, setCart, user }) {
       number: `EZ-${crypto.randomUUID().slice(0, 8).toUpperCase()}`,
       items: cartCount(cart),
       totalCents,
-      card: `${selectedCard.brand} ${maskCardNumber(selectedCard.number)}`,
+      card: `${selectedCard.brand} ${selectedCard.masked}`,
     });
     setCart([]); // the order is placed, so empty the cart
   };
@@ -95,7 +104,7 @@ function Checkout({ cart, setCart, user }) {
                     <Icon name="credit_card" />
                     <span className="saved-card-text">
                       <span className="item-title mono">
-                        {card.brand} {maskCardNumber(card.number)}
+                        {card.brand} {card.masked}
                       </span>
                       <span className="item-meta">
                         {card.name} &middot; Expires {card.expiry}
@@ -106,7 +115,7 @@ function Checkout({ cart, setCart, user }) {
                     type="button"
                     className="icon-btn danger"
                     onClick={() => removeCard(card)}
-                    aria-label={`Remove ${card.brand} ending in ${card.number.slice(-4)}`}
+                    aria-label={`Remove ${card.brand} ending in ${card.last4}`}
                     title="Remove card"
                   >
                     <Icon name="delete" />
@@ -156,7 +165,7 @@ function Checkout({ cart, setCart, user }) {
             {lines.length === 0
               ? 'Add something to your cart to place an order.'
               : selectedCard
-                ? `Paying with ${selectedCard.brand} ${maskCardNumber(selectedCard.number)}.`
+                ? `Paying with ${selectedCard.brand} ${selectedCard.masked}.`
                 : 'Save a card to place your order.'}
           </p>
           <Link to="/cart" className="btn-text back-link">

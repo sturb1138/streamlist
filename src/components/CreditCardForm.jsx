@@ -6,6 +6,7 @@ import {
   digitsOnly,
   formatCardNumber,
   formatExpiry,
+  isSavedAlready,
   passesLuhn,
   toSavedCard,
   validateCard,
@@ -25,7 +26,8 @@ function caretAfterDigits(formatted, digitCount) {
   return formatted.length;
 }
 
-// Form for adding a credit card. Calls onSave(card) with a card that passed every check.
+// Form for adding a credit card. The full number and CVV live only in this form's state.
+// onSave receives a safe record (simulated token + masked details) from toSavedCard().
 function CreditCardForm({ savedCards, onSave }) {
   const [values, setValues] = useState(EMPTY);
   const [touched, setTouched] = useState({});
@@ -64,7 +66,7 @@ function CreditCardForm({ savedCards, onSave }) {
       document.getElementById(`card-${first}`)?.focus();
       return;
     }
-    if (savedCards.some((card) => card.number === values.number)) {
+    if (isSavedAlready(savedCards, values)) {
       setDuplicate(true);
       return;
     }
@@ -136,7 +138,7 @@ function CreditCardForm({ savedCards, onSave }) {
         />
         <p id="card-number-help" className={showError('number') || duplicate ? 'field-error' : 'field-help'}>
           {duplicate
-            ? 'This card is already saved.'
+            ? 'A card with this brand, last 4 digits, and expiration is already saved.'
             : showError('number') || 'Format: 1234 5678 9012 3456. Spaces are added for you.'}
         </p>
         {luhnWarning && (
@@ -194,6 +196,12 @@ function CreditCardForm({ savedCards, onSave }) {
       <button type="submit" className="btn-primary full">
         <Icon name="add_card" /> Save card
       </button>
+
+      <p className="hint small">
+        <Icon name="shield_lock" />
+        Demo only: StreamList saves a simulated token, the card brand, the last 4 digits, the expiration, and
+        the name. The full card number and security code are never saved. This is not a real payment processor.
+      </p>
 
       {/* DEMO ONLY: fills the form with a fake card for class demonstrations. */}
       <button type="button" className="btn-text demo-card-button" onClick={fillDemoCard}>

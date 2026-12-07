@@ -47,11 +47,6 @@ export function cardBrand(number) {
   return 'Card';
 }
 
-// "1234 5678 9012 3456" -> "•••• 3456"
-export function maskCardNumber(number) {
-  return `•••• ${digitsOnly(number).slice(-4)}`;
-}
-
 // Returns an object of error messages, one per field. An empty object means the card is OK.
 export function validateCard({ name, number, expiry, cvv }, today = new Date()) {
   const errors = {};
@@ -85,17 +80,62 @@ export function validateCard({ name, number, expiry, cvv }, today = new Date()) 
   return errors;
 }
 
-// What gets saved in localStorage. The security code (CVV) is never saved:
-// card rules (PCI DSS) don't allow storing it, even after a purchase.
+// Last four digits only, e.g. "1234 5678 9012 3456" -> "3456".
+export function lastFour(number) {
+  return digitsOnly(number).slice(-4);
+}
+
+// SIMULATED token. A real payment processor (for example, Stripe) would create the token
+// on its own servers after receiving the card from its hosted fields. This one is just
+// random text made in the browser so the demo has something token-shaped to store.
+// It is NOT a real processor token and cannot be used to charge a card.
+export function simulatedToken() {
+  return `demo_tok_${crypto.randomUUID().replace(/-/g, '').slice(0, 24)}`;
+}
+
+// What gets saved in localStorage (Week 4 security policy):
+// a simulated token plus masked display details only.
+// The full card number and the security code (CVV) are NEVER saved.
+// The full number stays in the form's memory only until the card is saved.
 export function toSavedCard({ name, number, expiry }) {
+  const last4 = lastFour(number);
   return {
     id: crypto.randomUUID(),
-    name: name.trim(),
-    number, // already in the 1234 5678 9012 3456 format
-    expiry,
+    token: simulatedToken(), // simulated, not from a real processor
+    simulated: true,
     brand: cardBrand(number),
+    last4,
+    masked: `•••• ${last4}`,
+    expiry,
+    name: name.trim(),
     savedAt: new Date().toISOString(),
   };
+}
+
+// Cleans up cards saved by an older version of the app that kept the full number.
+// Rebuilds them with only the safe fields, so the full number is removed from localStorage.
+export function toSafeRecord(card) {
+  if (!card.number && !card.cvv && card.token) return card;
+  const last4 = card.last4 || lastFour(card.number || '');
+  return {
+    id: card.id || crypto.randomUUID(),
+    token: card.token || simulatedToken(),
+    simulated: true,
+    brand: card.brand || 'Card',
+    last4,
+    masked: `•••• ${last4}`,
+    expiry: card.expiry || '',
+    name: card.name || '',
+    savedAt: card.savedAt || new Date().toISOString(),
+  };
+}
+
+// Without the full number we can't compare numbers, so a card counts as a duplicate
+// when the brand, last four digits, and expiration all match a saved card.
+export function isSavedAlready(savedCards, { number, expiry }) {
+  const brand = cardBrand(number);
+  const last4 = lastFour(number);
+  return savedCards.some((card) => card.brand === brand && card.last4 === last4 && card.expiry === expiry);
 }
 
 // DEMO ONLY: a made-up card for class demonstrations. 4242 4242 4242 4242 is the
